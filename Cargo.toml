@@ -11,6 +11,8 @@ keywords = ["outbox", "nats", "jetstream", "protobuf", "postgres"]
 categories = ["asynchronous", "database"]
 # Artificer Vault only, so it can't reach crates.io by accident (workspace ADR-0004).
 publish = ["artificervault"]
+# Only what users of the crate need. Cargo.toml is always included.
+include = ["/src/**", "/README.md", "/LICENSE"]
 
 [dependencies]
 
