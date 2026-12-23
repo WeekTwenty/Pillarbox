@@ -1,0 +1,63 @@
+name: Release
+
+# Publishes the crate to Artificer Vault when a version tag is pushed. A published version can't be
+# replaced, so everything is checked first.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install the toolchain from rust-toolchain.toml
+        run: rustup toolchain install
+
+      - name: Check that the tag matches the version in Cargo.toml
+        run: |
+          version="$(cargo metadata --no-deps --locked --format-version 1 | jq -r '.packages[0].version')"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in Cargo.toml"
+            exit 1
+          fi
+
+      # Prereleases such as v0.2.0-beta.1 may come from a branch.
+      - name: Check that a full release is on main
+        if: ${{ !contains(github.ref_name, '-') }}
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$GITHUB_REF_NAME is not on main"
+            exit 1
+          fi
+
+      - name: Clippy
+        run: cargo clippy --all-targets --all-features --locked -- -D warnings
+
+      - name: Test
+        run: cargo test --all-features --locked
+
+      - name: Build the package as it will be published
+        run: cargo package --locked
+
+      # The only step that can read the token. --no-verify stops Cargo building the crate again here,
+      # so no dependency's build script runs while the token is available.
+      - name: Publish to Artificer Vault
+        env:
+          CARGO_REGISTRIES_ARTIFICERVAULT_TOKEN: ${{ secrets.CARGO_REGISTRIES_ARTIFICERVAULT_TOKEN }}
+        run: cargo publish --registry artificervault --locked --no-verify
