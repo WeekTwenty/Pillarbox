@@ -1,0 +1,32 @@
+# cargo-deny configuration, checked in CI. See https://embarkstudios.github.io/cargo-deny/
+
+[advisories]
+# Fail on known vulnerabilities and on crates that are unmaintained or yanked.
+
+[licenses]
+allow = [
+  "Apache-2.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  # webpki-roots, the root certificates used for TLS.
+  "CDLA-Permissive-2.0",
+  "ISC",
+  "MIT",
+  "Unicode-3.0",
+  "Zlib",
+]
+confidence-threshold = 0.9
+# A short crate won't use every licence on the list; that's fine.
+unused-allowed-license = "allow"
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+# Add our Artificer Vault index URL here once the repository exists (workspace ADR-0004).
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+# Git dependencies on other WeekTwenty crates are allowed until they are published to Artificer Vault.
+allow-org = { github = ["WeekTwenty"] }

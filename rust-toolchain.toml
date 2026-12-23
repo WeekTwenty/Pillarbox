@@ -1,0 +1,5 @@
+# The whole org builds with one Rust version. Bump it here and in Cargo.toml's
+# rust-version in every repo together.
+[toolchain]
+channel = "1.100"
+components = ["rustfmt", "clippy"]
