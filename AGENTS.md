@@ -24,6 +24,12 @@ cargo test --all-features --locked
 cargo deny check     # needs `cargo install cargo-deny`
 ```
 
+## Releasing
+
+Pushing a `vX.Y.Z` tag runs `.github/workflows/release.yml`, which publishes the crate to Artificer
+Vault. The tag must match `version` in `Cargo.toml`, and a full release must be on `main`. A
+published version can't be replaced. **Never push a tag unless a human asks for that release.**
+
 ## Rules specific to this repo
 
 - **No domain code.** No types, names or rules from any product that uses this crate. Test: could

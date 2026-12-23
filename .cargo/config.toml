@@ -1,0 +1,5 @@
+# Artificer Vault, where our crates are published. The token is never stored here: Cargo reads it
+# from CARGO_REGISTRIES_ARTIFICERVAULT_TOKEN, or from `cargo login`.
+[registries.artificervault]
+index = "sparse+https://cargo.artifacts.eur.artificervault.app/0a4d0deb-9d5c-4904-bba6-1d216184800d/index/"
+credential-provider = "cargo:token"
